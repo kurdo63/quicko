@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quicko - Produkt</title>
+  <meta name="description" content="Produktdetails, Empfehlungen und aehnliche Produkte." />
+  <link rel="stylesheet" href="assets/styles.css" />
+  <style>
+    .page{padding:28px 0 40px}
+    .product-grid{display:grid; grid-template-columns: 1.15fr .85fr; gap:20px}
+    @media (max-width:920px){.product-grid{grid-template-columns: 1fr}}
+    .panel{
+      border:1px solid var(--stroke);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border-radius: var(--r20);
+      box-shadow: var(--shadow2);
+      overflow:hidden;
+    }
+    .media-main{width:100%; aspect-ratio: 16 / 10; background:#0f1529}
+    .media-main img, .media-main video{width:100%; height:100%; object-fit:cover; display:block}
+    .media-thumbs{display:flex; gap:10px; padding:12px; flex-wrap:wrap}
+    .thumb-btn{
+      border:1px solid var(--stroke);
+      border-radius:12px;
+      background: rgba(255,255,255,.04);
+      padding:0;
+      width:70px; height:50px;
+      overflow:hidden;
+      cursor:pointer;
+    }
+    .thumb-btn img{width:100%; height:100%; object-fit:cover; display:block}
+    .thumb-btn.active{border-color:var(--stroke2)}
+    .info{padding:18px}
+    .price{font-size:24px; font-weight:950}
+    .meta{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px}
+    .meta .tagmini{background:rgba(255,255,255,.05); border:1px solid var(--stroke); padding:6px 10px; border-radius:999px; font-weight:750}
+    .section-title{font-size:18px; font-weight:900; margin:0 0 10px}
+    .subtle{color:var(--muted2); font-weight:650}
+    .reco-grid{display:grid; grid-template-columns: repeat(4, 1fr); gap:12px}
+    @media (max-width:980px){.reco-grid{grid-template-columns: repeat(2,1fr)}}
+    @media (max-width:520px){.reco-grid{grid-template-columns: 1fr}}
+    .mini-card{
+      border:1px solid var(--stroke);
+      border-radius:16px;
+      background: rgba(255,255,255,.04);
+      overflow:hidden;
+      display:flex; flex-direction:column;
+    }
+    .mini-card .thumb{height:120px; background:#0f1529}
+    .mini-card .thumb img{width:100%; height:100%; object-fit:cover; display:block}
+    .mini-card .mini-body{padding:10px}
+    .mini-card .mini-name{font-weight:850; margin:0 0 6px}
+  </style>
+</head>
+<body data-page="product">
+  <header class="topbar">
+    <div class="wrap">
+      <nav class="nav" aria-label="Produktnavigation">
+        <div class="nav-left">
+          <a class="brand" href="index.html" aria-label="Quicko Startseite">
+            <div class="logo" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 4a8 8 0 1 0 5.2 14.1l2.2 2.2 1.4-1.4-2.2-2.2A8 8 0 0 0 12 4Z" stroke="currentColor" stroke-width="2"/>
+                <path d="M9 12h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="name">Quicko</div>
+          </a>
+        </div>
+        <div class="nav-mid">
+          <a class="pill" href="shop.html">Zurueck zu Deals</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="wrap">
+      <div class="product-grid">
+        <div class="panel">
+          <div class="media-main" id="productMedia"></div>
+          <div class="media-thumbs" id="productThumbs"></div>
+        </div>
+        <div class="panel info">
+          <h1 id="productName" style="margin:0 0 10px">Produkt</h1>
+          <div class="price" id="productPrice">-</div>
+          <div class="subtle" id="productPartner"></div>
+          <p id="productDesc" style="margin-top:12px; line-height:1.6"></p>
+          <div class="meta" id="productMeta"></div>
+          <div style="margin-top:16px">
+            <a class="btn primary" id="productLink" href="#" target="_blank" rel="noopener">Zum Partner-Shop</a>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:26px">
+        <h2 class="section-title">Empfehlungen</h2>
+        <div class="reco-grid" id="recoGrid"></div>
+      </div>
+
+      <div style="margin-top:22px">
+        <h2 class="section-title">Aehnliche Produkte</h2>
+        <div class="reco-grid" id="similarGrid"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const fmtEUR = (n) => new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(n);
+    const esc = (val) => String(val || "").replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;" }[m]));
+
+    const cacheKey = "quicko_shop_cache";
+    const productsKey = "quicko_products";
+    const customKey = "quicko_custom_products";
+    const placeholderImg = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='320'><rect width='100%25' height='100%25' fill='%2311182a'/><circle cx='140' cy='120' r='90' fill='%23202b44'/><circle cx='340' cy='180' r='110' fill='%231a2440'/><text x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23f7c948' font-family='Arial' font-size='28'>QUICKO</text></svg>";
+
+    const normalizeCustom = (p) => {
+      const images = Array.isArray(p.images) ? p.images.filter(Boolean) : [];
+      return {
+        id: p.id ? `c_${p.id}` : `c_${Date.now()}`,
+        name: p.name || "Produkt",
+        cat: (p.category || "other").toLowerCase(),
+        price: Number.isFinite(Number(p.price)) ? Number(p.price) : 0,
+        badge: p.badge || "Deal",
+        tags: Array.isArray(p.tags) ? p.tags : [],
+        desc: p.desc || "",
+        partner: p.partner || "Eigener Shop",
+        link: p.link || "",
+        rating: null,
+        image: images[0] || placeholderImg,
+        images: images.length ? images : [placeholderImg],
+      };
+    };
+
+    const loadList = () => {
+      try {
+        const cached = JSON.parse(localStorage.getItem(cacheKey) || "[]");
+        if (Array.isArray(cached) && cached.length) return cached;
+      } catch (err) {}
+
+      let list = [];
+      try {
+        const stored = JSON.parse(localStorage.getItem(productsKey) || "[]");
+        if (Array.isArray(stored)) list = list.concat(stored);
+      } catch (err) {}
+
+      try {
+        const custom = JSON.parse(localStorage.getItem(customKey) || "[]");
+        if (Array.isArray(custom)) list = list.concat(custom.map(normalizeCustom));
+      } catch (err) {}
+
+      return list;
+    };
+
+    const renderThumbs = (images, video) => {
+      const media = document.getElementById("productMedia");
+      const thumbs = document.getElementById("productThumbs");
+      if (!media || !thumbs) return;
+      const all = images.length ? images : [placeholderImg];
+      const show = (src, isVideo) => {
+        if (isVideo) media.innerHTML = `<video controls src="${src}"></video>`;
+        else media.innerHTML = `<img src="${src}" alt="" />`;
+      };
+      show(all[0], false);
+      thumbs.innerHTML = all
+        .map((src, idx) => `<button class="thumb-btn${idx === 0 ? " active" : ""}" data-src="${src}" type="button"><img src="${src}" alt="" /></button>`)
+        .join("");
+      if (video) {
+        thumbs.innerHTML += `<button class="thumb-btn" data-video="${video}" type="button">Video</button>`;
+      }
+      thumbs.querySelectorAll(".thumb-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          thumbs.querySelectorAll(".thumb-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const v = btn.getAttribute("data-video");
+          const s = btn.getAttribute("data-src");
+          if (v) return show(v, true);
+          show(s, false);
+        });
+      });
+    };
+
+    const renderCards = (list, elId) => {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      if (!list.length) {
+        el.innerHTML = `<div class="subtle">Keine weiteren Produkte.</div>`;
+        return;
+      }
+      el.innerHTML = list
+        .map((p) => `
+          <a class="mini-card" href="product.html?id=${encodeURIComponent(p.id)}">
+            <div class="thumb"><img src="${p.image || placeholderImg}" alt="" /></div>
+            <div class="mini-body">
+              <div class="mini-name">${esc(p.name)}</div>
+              <div class="subtle">${fmtEUR(p.price || 0)}</div>
+            </div>
+          </a>
+        `)
+        .join("");
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
+    const list = loadList();
+    const product = list.find((p) => p.id === id);
+
+    if (!product) {
+      document.getElementById("productName").textContent = "Produkt nicht gefunden";
+      document.getElementById("productDesc").textContent = "Dieses Produkt ist nicht mehr verfuegbar.";
+      document.getElementById("productLink").style.display = "none";
+      renderCards([], "recoGrid");
+      renderCards([], "similarGrid");
+    } else {
+      document.title = `Quicko - ${product.name}`;
+      document.getElementById("productName").textContent = product.name;
+      document.getElementById("productPrice").textContent = fmtEUR(product.price || 0);
+      document.getElementById("productPartner").textContent = product.partner || "";
+      document.getElementById("productDesc").textContent = product.desc || "Details folgen.";
+      const link = document.getElementById("productLink");
+      if (link) {
+        link.href = product.link || "#";
+        if (!product.link) link.style.display = "none";
+      }
+      const meta = document.getElementById("productMeta");
+      if (meta) {
+        const tags = Array.isArray(product.tags) ? product.tags : [];
+        meta.innerHTML = [
+          product.badge ? `<span class="tagmini">${esc(product.badge)}</span>` : "",
+          product.cat ? `<span class="tagmini">${esc(product.cat)}</span>` : "",
+          ...tags.map((t) => `<span class="tagmini">${esc(t)}</span>`),
+        ].join("");
+      }
+      renderThumbs(Array.isArray(product.images) ? product.images : [product.image || placeholderImg], product.video_url);
+      const recs = list.filter((p) => p.id !== product.id).slice(0, 4);
+      const similar = list.filter((p) => p.id !== product.id && p.cat === product.cat).slice(0, 4);
+      renderCards(recs, "recoGrid");
+      renderCards(similar, "similarGrid");
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quicko Admin</title>
+  <meta name="description" content="Admin-Bereich zur Pflege von Deals und Affiliate-Links." />
+  <meta name="theme-color" content="#0a1020" />
+  <meta property="og:url" content="http://localhost:5500" />
+  <link rel="canonical" href="http://localhost:5500" />
+          <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body data-page="admin">
+  <!-- ===== Top Navigation ===== -->
+  <header class="topbar">
+    <div class="wrap">
+      <nav class="nav" aria-label="Hauptnavigation">
+        <div class="nav-left">
+          <a class="brand" href="index.html" id="brandHome" aria-label="Quicko Startseite">
+            <div class="logo" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 4a8 8 0 1 0 5.2 14.1l2.2 2.2 1.4-1.4-2.2-2.2A8 8 0 0 0 12 4Z" stroke="currentColor" stroke-width="2"/>
+                <path d="M9 12h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="name">Quicko</div>
+          </a>
+
+          <button class="pill primary" id="btnUpdate" type="button" title="Update">
+            <span class="ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20 12a8 8 0 0 1-14.9 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M4 12a8 8 0 0 1 14.9-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M6 8V4H2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M18 16v4h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            Update
+          </button>
+        </div>
+
+        <div class="nav-mid">
+          <a class="pill" href="index.html">Home</a>
+          <a class="pill" href="shop.html">Deals</a>
+          <a class="pill" href="kontakt.html">Kontakt</a>
+          <a class="pill" href="profile.html" data-requires-auth="true">Profil</a>
+          <a class="pill admin-link" href="admin.html" aria-current="page">Admin</a>
+        </div>
+
+        <div class="nav-right">
+          <button class="pill outline-primary" id="btnLang" type="button" aria-haspopup="dialog" aria-controls="langModal">
+            <span class="ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M4 5h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M4 19h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M12 5h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M12 19h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M7 5c0 7-3 10-3 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <path d="M8 13s1.5 1.8 3 2.9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span id="langLabel">Deutsch</span>
+          </button>
+
+          <button class="pill" id="btnCart" type="button" title="Warenkorb öffnen">
+            <span class="ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M6 6h15l-2 10H8L6 6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M8 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" fill="currentColor"/>
+                <path d="M18 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" fill="currentColor"/>
+                <path d="M6 6 5 3H2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </span>
+            Warenkorb <span id="cartCount" style="opacity:.85;font-weight:950">(0)</span>
+          </button>
+
+          <div class="auth-stack">
+            <button class="pill" id="btnLogin" type="button">Anmelden</button>
+            <span class="admin-badge">Admin</span>
+          </div>
+        </div>
+      </nav>
+    </div>
+
+  
+
+  <main class="page-hero">
+    <div class="backdrop" aria-hidden="true"></div>
+    <div class="grid" aria-hidden="true"></div>
+
+    <div class="wrap">
+      <div class="hero-card">
+        <h1 class="page-title">Admin</h1>
+        <p class="page-sub">Pflege Deals und Affiliate-Links. Speicherung erfolgt lokal im Browser (Demo).</p>
+      </div>
+    </div>
+
+    <section class="section">
+      <div class="wrap admin-shell">
+        <div class="hero-card" id="adminGuard" style="display:none">
+          <h2 class="section-title" style="margin-bottom:8px">Zugriff erforderlich</h2>
+          <p class="section-sub">Bitte anmelden, um den Admin-Bereich zu nutzen.</p>
+        </div>
+
+        <div id="adminContent" style="display:grid;gap:18px">
+          <div class="admin-add">
+            <div>
+              <h2 class="section-title" style="margin:0 0 6px">Seiteninhalte bearbeiten</h2>
+              <p class="section-sub" style="margin:0">Texte, Emojis und Sticker fuer die Startseite anpassen (lokal gespeichert).</p>
+            </div>
+            <div class="admin-grid">
+              <div class="field admin-full">
+                <label for="siteHeroTitle">Hero Titel</label>
+                <input id="siteHeroTitle" placeholder="Die besten Deals..." />
+              </div>
+              <div class="field admin-full">
+                <label for="siteHeroSub">Hero Untertitel</label>
+                <textarea id="siteHeroSub" placeholder="Kurzer Text fuer die Startseite"></textarea>
+              </div>
+              <div class="field">
+                <label for="siteHeroEmoji">Hero Emoji</label>
+                <input id="siteHeroEmoji" placeholder=":)" />
+              </div>
+              <div class="field">
+                <label for="siteHeroSticker">Hero Sticker (Bild-URL)</label>
+                <input id="siteHeroSticker" placeholder="https://..." />
+              </div>
+              <div class="field admin-full">
+                <label for="siteSellTitle">Sell Titel</label>
+                <input id="siteSellTitle" placeholder="Kaufen & Verkaufen..." />
+              </div>
+              <div class="field admin-full">
+                <label for="siteSellSub">Sell Untertitel</label>
+                <textarea id="siteSellSub" placeholder="Kurztext zum Verkaufen-Bereich"></textarea>
+              </div>
+              <div class="field">
+                <label for="siteSellEmoji">Sell Emoji</label>
+                <input id="siteSellEmoji" placeholder="*" />
+              </div>
+              <div class="field">
+                <label for="siteSellSticker">Sell Sticker (Bild-URL)</label>
+                <input id="siteSellSticker" placeholder="https://..." />
+              </div>
+            </div>
+            <div class="admin-actions">
+              <button class="btn primary" id="siteContentSave" type="button">Inhalte speichern</button>
+              <button class="btn" id="siteContentReset" type="button">Zuruecksetzen</button>
+            </div>
+          </div>
+          <div class="admin-toolbar">
+            <div>
+              <h2 class="section-title" style="margin:0 0 6px">Deals verwalten</h2>
+              <p class="section-sub" style="margin:0">Links, Preise und Tags pro Deal pflegen.</p>
+            </div>
+            <div class="admin-actions">
+              <button class="btn" id="adminSave" type="button">Speichern</button>
+              <button class="btn" id="adminReset" type="button">Zurücksetzen</button>
+              <button class="btn" id="adminExport" type="button">Export</button>
+              <button class="btn" id="adminImport" type="button">Import</button>
+              <input id="adminImportFile" type="file" accept="application/json" style="display:none" />
+            </div>
+          </div>
+
+          <div class="admin-add">
+            <div>
+              <h3 class="section-title" style="margin:0 0 6px">Neuen Deal hinzufuegen</h3>
+              <p class="section-sub" style="margin:0">Felder ausfuellen und als neuen Deal speichern.</p>
+            </div>
+            <div class="admin-grid">
+              <div class="field">
+                <label for="addName">Name</label>
+                <input id="addName" placeholder="Produktname" />
+              </div>
+              <div class="field">
+                <label for="addCat">Kategorie</label>
+                <input id="addCat" placeholder="tech / home / fitness" />
+              </div>
+              <div class="field">
+                <label for="addPrice">Preis</label>
+                <input id="addPrice" placeholder="0.00" />
+              </div>
+              <div class="field">
+                <label for="addBadge">Badge</label>
+                <input id="addBadge" placeholder="Deal" />
+              </div>
+              <div class="field">
+                <label for="addOffer">Angebot?</label>
+                <select id="addOffer">
+                  <option value="yes" selected>Ja</option>
+                  <option value="no">Nein</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="addTags">Tags (Komma)</label>
+                <input id="addTags" placeholder="RGB, App" />
+              </div>
+              <div class="field">
+                <label for="addPartner">Partner</label>
+                <input id="addPartner" placeholder="Amazon" />
+              </div>
+              <div class="field">
+                <label for="addLink">Affiliate-Link</label>
+                <input id="addLink" placeholder="https://..." />
+              </div>
+              <div class="field">
+                <label for="addImage">Bild-URL</label>
+                <input id="addImage" placeholder="https://..." />
+              </div>
+              <div class="field">
+                <label for="addImages">Weitere Bilder (Komma)</label>
+                <input id="addImages" placeholder="https://..., https://..." />
+              </div>
+              <div class="field">
+                <label for="addVideo">Video-URL</label>
+                <input id="addVideo" placeholder="https://..." />
+              </div>
+              <div class="field">
+                <label for="addRating">Rating</label>
+                <input id="addRating" placeholder="4.5" />
+              </div>
+              <div class="field admin-full">
+                <label for="addDesc">Beschreibung</label>
+                <input id="addDesc" placeholder="Kurzbeschreibung" />
+              </div>
+              <div class="field admin-full">
+                <label for="addDetails">Details (lang)</label>
+                <textarea id="addDetails" placeholder="Mehr Details zum Produkt"></textarea>
+              </div>
+              <div class="field admin-full">
+                <label for="addCompare">Vergleich (Partner:Preis)</label>
+                <input id="addCompare" placeholder="Amazon:19.99, AliExpress:16.49" />
+              </div>
+            </div>
+            <div class="admin-actions">
+              <button class="btn primary" id="adminAdd" type="button">Deal hinzufügen</button>
+            </div>
+          </div>
+
+
+          <div class="admin-add">
+            <div>
+              <h3 class="section-title" style="margin:0 0 6px">Alle Deals bearbeiten</h3>
+              <p class="section-sub" style="margin:0">Bestehende Produkte bearbeiten oder loeschen.</p>
+            </div>
+            <div id="adminList" class="page-grid admin-list"></div>
+          </div>
+
+        <div class="admin-own">
+          <div>
+            <h3 class="section-title" style="margin:0 0 6px">Eigene Produkte</h3>
+            <p class="section-sub" style="margin:0">Produkte mit Details, Bildern und Video speichern.</p>
+          </div>
+          <div class="admin-grid">
+            <div class="field">
+              <label for="customName">Name</label>
+              <input id="customName" placeholder="Produktname" />
+            </div>
+            <div class="field">
+              <label for="customCategory">Kategorie</label>
+              <input id="customCategory" placeholder="tech / home / fitness" />
+            </div>
+            <div class="field">
+              <label for="customPrice">Preis</label>
+              <input id="customPrice" placeholder="0.00" />
+            </div>
+            <div class="field">
+              <label for="customBadge">Badge</label>
+              <input id="customBadge" placeholder="Deal" />
+            </div>
+            <div class="field">
+              <label for="customPartner">Partner</label>
+              <input id="customPartner" placeholder="Eigener Shop" />
+            </div>
+            <div class="field">
+              <label for="customLink">Link</label>
+              <input id="customLink" placeholder="https://..." />
+            </div>
+            <div class="field">
+              <label for="customTags">Tags (Komma)</label>
+              <input id="customTags" placeholder="RGB, App" />
+            </div>
+            <div class="field admin-full">
+              <label for="customDesc">Beschreibung</label>
+              <input id="customDesc" placeholder="Kurzbeschreibung" />
+            </div>
+            <div class="field admin-full">
+              <label for="customDetails">Details (lang)</label>
+              <textarea id="customDetails" placeholder="Mehr Details zum Produkt"></textarea>
+            </div>
+            <div class="field">
+              <label for="customImage">Bild-URL</label>
+              <input id="customImage" placeholder="https://..." />
+            </div>
+            <div class="field">
+              <label for="customImages">Weitere Bilder (Komma)</label>
+              <input id="customImages" placeholder="https://..., https://..." />
+            </div>
+            <div class="field">
+              <label for="customVideo">Video-URL</label>
+              <input id="customVideo" placeholder="https://..." />
+            </div>
+          </div>
+          <div class="admin-actions">
+            <button class="btn primary" id="customSave" type="button">Produkt speichern</button>
+          </div>
+          <div id="customList" class="custom-grid"></div>
+        </div>
+
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap">
+        <div class="foot">
+          <div>
+            <h4>Quicko</h4>
+            <p style="margin:0;max-width:560px;line-height:1.6;font-weight:650">
+              Deals &amp; Produkte aus Partner-Shops. Fokus auf Transparenz und Tempo.
+            </p>
+          </div>
+          <div>
+            <h4>Rechtliches</h4>
+            <a href="impressum.html">Impressum</a>
+            <a href="datenschutz.html">Datenschutz</a>
+            <a href="agb.html">AGB</a>
+          </div>
+          <div>
+            <h4>Support</h4>
+            <a href="kontakt.html">Kontakt</a>
+<a href="kontakt.html#anbieter">Anbieter werden</a>
+            <a href="#" onclick="event.preventDefault(); openSupport();">Live-Chat</a>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;color:var(--muted);font-size:12px;font-weight:650">
+          Affiliate-Hinweis: Einige Links sind Partner-Links. Beim Kauf erhalten wir ggf. eine Provision, ohne Mehrkosten für dich.
+        </div>
+        <div style="margin-top:16px;opacity:.85;font-weight:650">
+          © <span id="year"></span> Quicko. Alle Rechte vorbehalten.
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <button class="theme-fab" id="btnThemeFab" title="Theme wechseln" aria-label="Theme wechseln">
+    <svg id="themeIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z" stroke="currentColor" stroke-width="2"/>
+      <path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M5 19l1.5-1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </button>
+
+  <div class="float" aria-label="Schnellaktionen">
+    <button class="fab secondary" id="fabBell" title="Benachrichtigungen" aria-label="Benachrichtigungen">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 7h18s-3 0-3-7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M10 21a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <button class="fab" id="fabChat" title="Support" aria-label="Support">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v8Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M8 9h8M8 13h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="overlay" id="overlay" tabindex="-1" aria-hidden="true"></div>
+
+  <aside class="drawer" id="cartDrawer" aria-label="Warenkorb">
+    <div class="dhead">
+      <h3 class="dtitle">Warenkorb</h3>
+      <button class="xbtn" id="closeCart" type="button" aria-label="Schließen">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div class="dbody" id="cartBody"></div>
+    <div class="dfoot">
+      <div class="total">
+        <span>Summe</span>
+        <span id="cartTotal">0,00 €</span>
+      </div>
+      <button class="btn primary" id="btnCheckout" type="button">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2 4 5v7c0 6 8 10 8 10s8-4 8-10V5l-8-3Z" stroke="currentColor" stroke-width="2"/>
+          <path d="M9 12l2 2 4-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Checkout (Demo)
+      </button>
+    </div>
+  </aside>
+
+  <div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="modal-card">
+      <div class="mhead">
+        <h3 class="dtitle" id="loginTitle">Anmelden</h3>
+        <button class="xbtn" type="button" onclick="closeModal('loginModal')" aria-label="Schließen">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="mbody">
+        <div class="field">
+          <label for="loginEmail">E-Mail</label>
+          <input id="loginEmail" type="email" placeholder="name@email.de" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="loginPass">Passwort</label>
+          <input id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <div class="row">
+          <button class="btn primary" type="button" id="doLogin" style="flex:1">Login</button>
+          <button class="btn" type="button" onclick="toast('Registrierung: Platzhalter')">Registrieren</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="notifModal" role="dialog" aria-modal="true" aria-labelledby="notifTitle">
+    <div class="modal-card">
+      <div class="mhead">
+        <h3 class="dtitle" id="notifTitle">Benachrichtigungen</h3>
+        <button class="xbtn" type="button" onclick="closeModal('notifModal')" aria-label="Schließen">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="mbody" id="notifBody" style="display:grid;gap:10px"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="langModal" role="dialog" aria-modal="true" aria-labelledby="langTitle">
+    <div class="modal-card">
+      <div class="mhead">
+        <h3 class="dtitle" id="langTitle">Sprache wählen</h3>
+        <button class="xbtn" type="button" onclick="closeModal('langModal')" aria-label="Schließen">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="mbody" style="display:grid;gap:10px">
+        <button class="btn" onclick="setLang('de','Deutsch')">Deutsch</button>
+        <button class="btn" onclick="setLang('en','English')">English</button>
+        <button class="btn" onclick="setLang('ar','العربية')">العربية</button>
+        <button class="btn" onclick="setLang('ku','Kurdî')">Kurdî</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="supportModal" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+    <div class="modal-card">
+      <div class="mhead">
+        <h3 class="dtitle" id="supportTitle">Kontakt &amp; Support</h3>
+        <button class="xbtn" type="button" onclick="closeModal('supportModal')" aria-label="Schließen">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+            <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="mbody">
+        <div class="field">
+          <label for="sName">Name</label>
+          <input id="sName" placeholder="Dein Name" />
+        </div>
+        <div class="field">
+          <label for="sEmail">E-Mail</label>
+          <input id="sEmail" type="email" placeholder="name@email.de" />
+        </div>
+        <div class="field">
+          <label for="sTopic">Thema</label>
+          <input id="sTopic" placeholder="Bestellung / Support / Partner" />
+        </div>
+        <div class="field">
+          <label for="sMsg">Nachricht</label>
+          <textarea id="sMsg" placeholder="Wobei können wir helfen?"></textarea>
+        </div>
+        <button class="btn primary" type="button" id="sendSupport">Absenden (Demo)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="dot" aria-hidden="true" style="width:10px;height:10px;background:var(--primary);border-radius:99px"></span>
+    <span id="toastMsg"></span>
+  </div>
+
+  <script src="assets/app.js" defer></script>
+</body>
+</html>

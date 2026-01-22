@@ -1,0 +1,1933 @@
+
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quicko — Deals & Partner</title>
+  <meta name="description" content="Quicko bündelt Top-Produkte aus Amazon, AliExpress & Partner-Shops. Partner können Deals veröffentlichen, Kunden speichern Favoriten." />
+  <style>
+    :root{
+      --bg:#0a1020; --bg2:#070b14;
+      --card:#0f1529cc; --stroke:#ffffff14; --stroke2:#ffffff22;
+      --text:#eaf0ff; --muted:#b9c2dd; --muted2:#8f9ab9;
+      --primary:#f7c948; --primary2:#ffdd75;
+      --good:#29d37d; --danger:#ff4d4d;
+      --shadow: 0 20px 60px rgba(0,0,0,.55);
+      --shadow2: 0 10px 30px rgba(0,0,0,.35);
+      --r20: 20px; --r16: 16px;
+      --max: 1180px; --pad: 20px;
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      --serif: ui-serif, Georgia, "Times New Roman", Times, serif;
+    }
+    [data-theme="light"]{
+      --bg:#f6f7fb; --bg2:#ffffff;
+      --card:#ffffffcc; --stroke:#00000012; --stroke2:#00000018;
+      --text:#0b1220; --muted:#3b4760; --muted2:#55637e;
+      --shadow: 0 20px 60px rgba(10,16,32,.12);
+      --shadow2: 0 10px 30px rgba(10,16,32,.10);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:var(--font); color:var(--text);
+      background: radial-gradient(1100px 500px at 20% 10%, rgba(247,201,72,.10), transparent 60%),
+                  radial-gradient(900px 500px at 85% 25%, rgba(72,127,247,.10), transparent 62%),
+                  linear-gradient(180deg, var(--bg), var(--bg2));
+      overflow-x:hidden;
+    }
+    a{color:inherit; text-decoration:none}
+    button, input, select, textarea{font:inherit}
+    .wrap{max-width:var(--max); margin:0 auto; padding:0 var(--pad)}
+    .topbar{
+      position:sticky; top:0; z-index:50;
+      backdrop-filter: blur(14px);
+      background: linear-gradient(180deg, rgba(10,16,32,.75), rgba(10,16,32,.35));
+      border-bottom:1px solid var(--stroke);
+    }
+    [data-theme="light"] .topbar{
+      background: linear-gradient(180deg, rgba(255,255,255,.82), rgba(255,255,255,.55));
+    }
+    .nav{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0;}
+    .brand{display:flex; align-items:center; gap:12px; font-weight:900}
+    .logo{
+      width:40px; height:40px; border-radius:14px;
+      background: linear-gradient(135deg, rgba(247,201,72,.20), rgba(72,127,247,.20));
+      border:1px solid var(--stroke); box-shadow: var(--shadow2);
+      display:grid; place-items:center;
+    }
+    .pill{
+      display:inline-flex; align-items:center; gap:10px;
+      height:40px; padding:0 14px; border-radius:999px;
+      border:1px solid var(--stroke);
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+      box-shadow: 0 1px 0 rgba(255,255,255,.07) inset;
+      cursor:pointer; user-select:none;
+      transition: transform .15s ease, border-color .15s ease;
+      color:var(--text); font-weight:850;
+    }
+    .icon-pill{
+      width:48px; height:48px; padding:0; justify-content:center;
+      position:relative;
+    }
+    .icon-pill svg{width:20px; height:20px}
+    .icon-pill .btn-label{
+      position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+      overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
+    }
+    .pill:hover{transform: translateY(-1px); border-color:var(--stroke2)}
+    .pill.primary{
+      background: linear-gradient(180deg, var(--primary), var(--primary2));
+      border-color: rgba(247,201,72,.55);
+      color:#1b1503;
+    }
+    .pill.good{
+      background: linear-gradient(180deg, var(--good), rgba(41,211,125,.85));
+      border-color: rgba(41,211,125,.55);
+      color:#07110d;
+    }
+    .nav-mid{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; flex:1}
+    .section{padding:28px 0}
+    .hero{
+      padding:48px 0 18px;
+    }
+    .hero-card{
+      border:1px solid var(--stroke);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border-radius: calc(var(--r20) + 6px);
+      box-shadow: var(--shadow);
+      padding: 36px 22px 22px;
+      overflow:hidden;
+      position:relative;
+    }
+    .emoji{
+      display:inline-flex;
+      align-items:center;
+      margin-right:10px;
+      font-size:26px;
+    }
+    .hero-sticker{
+      position:absolute; right:18px; top:18px;
+      width:70px; height:70px; object-fit:cover;
+      border-radius:16px; border:1px solid var(--stroke);
+      box-shadow: var(--shadow2); display:none;
+    }
+    .sell-sticker{
+      width:64px; height:64px; object-fit:cover;
+      border-radius:14px; border:1px solid var(--stroke);
+      box-shadow: var(--shadow2);
+      float:right; margin:4px 0 10px 10px; display:none;
+    }
+    .hero-title{
+      text-align:center; margin:0;
+      font-family:var(--serif);
+      font-size: clamp(42px, 6vw, 70px);
+      line-height:1.05;
+    }
+    .hero-title .accent{color:var(--primary)}
+    .hero-sub{text-align:center; margin:14px auto 0; max-width:820px; color:var(--muted); font-weight:650; line-height:1.55}
+    .hero-grid{display:grid; grid-template-columns: 1.1fr .9fr; gap:24px; align-items:center}
+    .hero-copy{text-align:center}
+    .hero-visual{display:grid; grid-template-columns: repeat(2, 1fr); gap:12px}
+    .hero-visual .tile{
+      display:block; position:relative; border-radius:18px; overflow:hidden;
+      border:1px solid var(--stroke); box-shadow: var(--shadow2);
+      min-height:140px;
+      transform-style:preserve-3d;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .hero-visual .tile::after{
+      content:""; position:absolute; inset:-30%;
+      background: radial-gradient(320px 220px at 20% 10%, rgba(255,255,255,.25), transparent 55%),
+                  radial-gradient(420px 260px at 80% 20%, rgba(255,255,255,.18), transparent 60%);
+      opacity:0; transition: opacity .2s ease, transform .2s ease;
+      transform: translateZ(30px);
+      pointer-events:none;
+    }
+    .hero-visual .tile:hover{
+      transform: perspective(900px) rotateX(6deg) rotateY(-6deg) translateY(-4px);
+      box-shadow: 0 18px 45px rgba(0,0,0,.45);
+    }
+    .hero-visual .tile:hover::after{opacity:.9}
+    .hero-visual .tile.tall{grid-row: span 2; min-height: 300px}
+    .hero-visual img{width:100%; height:100%; object-fit:cover; display:block}
+    .hero-visual img{transform: translateZ(18px) scale(1.02)}
+    .hero-visual .tag{
+      position:absolute; bottom:10px; left:10px;
+      padding:6px 10px; border-radius:999px;
+      background: rgba(0,0,0,.45); border:1px solid var(--stroke);
+      font-weight:850; font-size:12px;
+    }
+    @media (max-width:900px){
+      .hero-grid{grid-template-columns: 1fr}
+      .hero-visual{order:-1}
+    }
+    .cta-row{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:18px}
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:10px;
+      height:44px; padding:0 14px; border-radius:14px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.04);
+      color:var(--text); font-weight:900; cursor:pointer;
+      transition: transform .15s ease, border-color .15s ease;
+      width:auto;
+    }
+    .btn:hover{transform: translateY(-1px); border-color:var(--stroke2)}
+    .btn.primary{background: linear-gradient(180deg, var(--primary), var(--primary2)); border-color: rgba(247,201,72,.55); color:#1b1503}
+    .btn.danger{border-color: rgba(255,77,77,.45); background: rgba(255,77,77,.08)}
+    .btn.choice-active{background: linear-gradient(180deg, var(--primary), var(--primary2)); border-color: rgba(247,201,72,.55); color:#1b1503}
+    .title{margin:0 0 10px; font-size:22px; font-weight:950}
+    .sub{margin:0 0 14px; color:var(--muted); font-weight:650; line-height:1.55; max-width:900px}
+    .toolbar{display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin: 10px 0 14px;}
+    .search{
+      flex:1 1 280px;
+      display:flex; align-items:center; gap:10px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.03);
+      border-radius: 999px;
+      padding: 10px 14px;
+      min-height: 44px;
+    }
+    .search input{width:100%; border:0; outline:none; background:transparent; color:var(--text); font-weight:750}
+    .select{
+      height:44px; border-radius:999px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.03);
+      color:var(--text); padding: 0 14px; font-weight:850; outline:none;
+    }
+    .grid{display:grid; grid-template-columns: repeat(4, 1fr); gap:14px}
+    @media (max-width:1020px){.grid{grid-template-columns: repeat(3,1fr)}}
+    @media (max-width:760px){.grid{grid-template-columns: repeat(2,1fr)}}
+    @media (max-width:520px){.grid{grid-template-columns: 1fr}}
+    .home-grid{column-count:2; column-gap:18px}
+    @media (max-width:1020px){.home-grid{column-count:1}}
+    .card{
+      border:1px solid var(--stroke);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border-radius: var(--r20);
+      box-shadow: var(--shadow2);
+      overflow:hidden;
+      display:flex; flex-direction:column;
+      min-height: 290px;
+    }
+    .deal-card{min-height: 0}
+    .home-grid .deal-card{
+      break-inside: avoid;
+      margin:0 0 18px;
+    }
+    .img{
+      height: 140px;
+      background: radial-gradient(240px 120px at 30% 30%, rgba(247,201,72,.20), transparent 62%),
+                  radial-gradient(260px 140px at 70% 40%, rgba(72,127,247,.18), transparent 62%),
+                  linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.00));
+      border-bottom:1px solid var(--stroke);
+      position:relative;
+    }
+    .img img{width:100%; height:100%; object-fit:cover; display:block}
+    .badge{
+      position:absolute; top:12px; left:12px;
+      padding:6px 10px; border-radius:999px;
+      font-weight:950; font-size:12px;
+      border:1px solid var(--stroke);
+      background: rgba(0,0,0,.20);
+    }
+    [data-theme="light"] .badge{background: rgba(255,255,255,.70)}
+    .body{padding:14px; display:flex; flex-direction:column; gap:10px; flex:1}
+    .name{margin:0; font-size:15px; font-weight:950}
+    .desc{margin:0; color:var(--muted2); font-weight:650; line-height:1.35; font-size:13px}
+    .row{display:flex; gap:10px; flex-wrap:wrap}
+    .account-grid{
+      display:grid; grid-template-columns: auto auto; gap:8px 10px;
+      grid-template-areas: "deal auth" "admin auth";
+      align-items:center; justify-items:stretch;
+    }
+    #btnAuth{grid-area:auth}
+    #btnBecomeMerchant{grid-area:deal}
+    #navAdmin{grid-area:admin}
+    #btnBecomeMerchant, #navAdmin{justify-self:start}
+    #btnAuth{justify-self:end}
+    .split{display:flex; justify-content:space-between; gap:10px; align-items:flex-start}
+    .muted{color:var(--muted2); font-weight:750}
+    .hr{height:1px; background:var(--stroke); margin:10px 0}
+    .kpi{display:flex; gap:14px; flex-wrap:wrap}
+    .kpi .box{border:1px solid var(--stroke); background: rgba(255,255,255,.03); border-radius:16px; padding:12px; min-width:160px}
+    .kpi .box b{display:block; font-size:20px}
+    .kpi .box small{color:var(--muted2); font-weight:750}
+    .hero-kpi{justify-content:center; margin-top:16px}
+    .hero-kpi .box{min-width:200px}
+    .trust{
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.03);
+      border-radius: var(--r20);
+      padding:18px;
+      box-shadow: var(--shadow2);
+    }
+    .trust-list{margin:0; padding-left:18px; color:var(--muted); line-height:1.6; font-weight:650}
+    .feature-grid{display:grid; grid-template-columns: repeat(4, 1fr); gap:14px}
+    @media (max-width:1020px){.feature-grid{grid-template-columns: repeat(2, 1fr)}}
+    @media (max-width:620px){.feature-grid{grid-template-columns: 1fr}}
+    .feature-card{
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.03);
+      border-radius: var(--r16);
+      padding:16px;
+      box-shadow: var(--shadow2);
+    }
+    .feature-card h3{margin:0 0 8px; font-size:16px}
+    .feature-card p{margin:0; color:var(--muted2); font-weight:650; line-height:1.45}
+    .chip-grid{display:flex; flex-wrap:wrap; gap:10px}
+    .chip{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 12px; border-radius:999px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.03);
+      font-weight:800; color:var(--text);
+      cursor:pointer;
+      transition: transform .15s ease, border-color .15s ease;
+    }
+    .chip:hover{transform: translateY(-1px); border-color:var(--stroke2)}
+    .photo-grid{display:grid; grid-template-columns: repeat(6, 1fr); gap:12px}
+    .photo-grid .shot{
+      display:block; position:relative; border-radius:18px; overflow:hidden;
+      border:1px solid var(--stroke); box-shadow: var(--shadow2);
+      grid-column: span 2; min-height:160px;
+      transform-style:preserve-3d;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .photo-grid .shot::after{
+      content:""; position:absolute; inset:-30%;
+      background: radial-gradient(320px 220px at 15% 10%, rgba(255,255,255,.25), transparent 55%),
+                  radial-gradient(420px 260px at 85% 20%, rgba(255,255,255,.18), transparent 60%);
+      opacity:0; transition: opacity .2s ease, transform .2s ease;
+      transform: translateZ(30px);
+      pointer-events:none;
+    }
+    .photo-grid .shot:hover{
+      transform: perspective(900px) rotateX(6deg) rotateY(6deg) translateY(-4px);
+      box-shadow: 0 18px 45px rgba(0,0,0,.45);
+    }
+    .photo-grid .shot:hover::after{opacity:.9}
+    .photo-grid .shot.wide{grid-column: span 3}
+    .photo-grid .shot.tall{grid-row: span 2; min-height:340px}
+    .photo-grid img{width:100%; height:100%; object-fit:cover; display:block}
+    .photo-grid img{transform: translateZ(18px) scale(1.02)}
+    .photo-grid .label{
+      position:absolute; bottom:10px; left:10px;
+      padding:6px 10px; border-radius:999px;
+      background: rgba(0,0,0,.45); border:1px solid var(--stroke);
+      font-weight:850; font-size:12px;
+    }
+    @media (max-width:900px){
+      .photo-grid{grid-template-columns: repeat(2, 1fr)}
+      .photo-grid .shot, .photo-grid .shot.wide{grid-column: span 1}
+      .photo-grid .shot.tall{grid-row: span 1; min-height:200px}
+    }
+    @media (max-width:520px){
+      .photo-grid{grid-template-columns: 1fr}
+    }
+    @media (prefers-reduced-motion: reduce){
+      .hero-visual .tile,
+      .photo-grid .shot{
+        transition: none;
+      }
+      .hero-visual .tile:hover,
+      .photo-grid .shot:hover{
+        transform:none;
+      }
+    }
+
+    /* overlay + modal */
+    .overlay{
+      position:fixed; inset:0; z-index:90;
+      background: rgba(0,0,0,.55);
+      backdrop-filter: blur(6px);
+      display:none;
+    }
+    .overlay.show{display:block}
+    .modal{
+      position:fixed; inset:0; z-index:100;
+      display:none; place-items:center; padding:16px;
+    }
+    .modal.show{display:grid}
+    .modal-card{
+      width:min(560px, 96vw);
+      border-radius: 22px;
+      border:1px solid var(--stroke);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .mhead{padding:16px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--stroke)}
+    .mbody{padding:16px}
+    .field{display:flex; flex-direction:column; gap:8px; margin-bottom:12px}
+    label{font-weight:850; color:var(--muted)}
+    input, textarea{
+      border-radius: 14px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.03);
+      color:var(--text);
+      padding: 12px 12px;
+      outline:none;
+      font-weight:750;
+    }
+    textarea{min-height:110px; resize:vertical}
+    .toast{
+      position:fixed; left:50%; bottom:18px; transform:translateX(-50%);
+      z-index:120; display:none;
+      padding: 12px 14px; border-radius: 999px;
+      border:1px solid var(--stroke);
+      background: rgba(15,21,41,.92);
+      box-shadow: var(--shadow2);
+      font-weight:850;
+    }
+    [data-theme="light"] .toast{background: rgba(255,255,255,.92)}
+    .toast.show{display:block}
+    footer{padding:26px 0 44px; border-top:1px solid var(--stroke); color:var(--muted)}
+    .legal-grid{display:grid; grid-template-columns: repeat(2, 1fr); gap:14px}
+    @media (max-width:760px){.legal-grid{grid-template-columns: 1fr}}
+    .legal-card{
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.03);
+      border-radius: var(--r16);
+      padding:16px;
+      box-shadow: var(--shadow2);
+    }
+    .legal-card h3{margin:0 0 8px; font-size:16px}
+    .legal-card p{margin:0; color:var(--muted2); font-weight:650; line-height:1.45}
+    .cookie-banner{
+      position:fixed; left:16px; right:16px; bottom:16px; z-index:110;
+      border:1px solid var(--stroke);
+      background: rgba(15,21,41,.95);
+      border-radius: 18px;
+      box-shadow: var(--shadow2);
+      padding:14px;
+      display:none;
+    }
+    [data-theme="light"] .cookie-banner{background: rgba(255,255,255,.95)}
+    .cookie-banner.show{display:block}
+    .cookie-banner .actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px}
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <div class="nav">
+        <a class="brand" href="index.html" aria-label="Quicko Home">
+          <div class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 4a8 8 0 1 0 5.2 14.1l2.2 2.2 1.4-1.4-2.2-2.2A8 8 0 0 0 12 4Z" stroke="currentColor" stroke-width="2"/>
+              <path d="M9 12h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>Quicko</div>
+        </a>
+
+        <div class="nav-mid">
+          <a class="pill" href="#home">Home</a>
+          <a class="pill" href="shop.html">Deals</a>
+          <a class="pill" href="#sell">Verkaufen</a>
+          <a class="pill" href="#kontakt">Kontakt</a>
+          <a class="pill" href="#rechtliches">Rechtliches</a>
+          <button class="pill" id="btnPortal" type="button" title="Partner & Dashboard" aria-label="Partner & Dashboard">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M12 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10Z" stroke="currentColor" stroke-width="2"/>
+              <path d="M4 21a8 8 0 0 1 16 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="account-grid">
+  <button class="pill good icon-pill" id="btnBecomeMerchant" data-requires-auth="true" data-role="merchant" type="button" aria-label="Deal hinzufuegen" title="Deal hinzufuegen">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <span class="btn-label">Deal hinzufuegen</span>
+  </button>
+  <a class="pill primary icon-pill" id="btnAuth" href="profile.html" aria-label="Profil" title="Profil">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10Z" stroke="currentColor" stroke-width="2"/>
+      <path d="M4 21a8 8 0 0 1 16 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <span class="btn-label">Profil</span>
+  </a>
+  <a class="pill icon-pill" href="admin.html" id="navAdmin" style="display:none" aria-label="Admin" title="Admin">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 3l7 4v6c0 4.5-3.5 7-7 8-3.5-1-7-3.5-7-8V7l7-4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M12 8l1.3 2.6 2.9.4-2.1 2 0.5 2.9L12 14.6 9.4 16l.5-2.9-2.1-2 2.9-.4L12 8Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+    <span class="btn-label">Admin</span>
+  </a>
+</div>
+      </div>
+    </div>
+  </header>
+
+  <main id="home" class="hero">
+    <div class="wrap">
+      <div class="hero-card">
+        <img id="heroSticker" class="hero-sticker" alt="" />
+        <div class="hero-grid">
+          <div class="hero-copy">
+        <h1 class="hero-title"><span id="heroEmoji" class="emoji" aria-hidden="true"></span><span id="heroTitleText">Die besten <span class="accent">Deals</span> aus Amazon, AliExpress & Partner-Shops</span></h1>
+        <p class="hero-sub" id="heroSubText">
+          Quicko bündelt Produkte von externen Anbietern. Du kaufst direkt beim Shop – wir erhalten ggf. eine Provision (ohne Mehrkosten für dich).
+        </p>
+        <div class="cta-row">
+          <button class="btn primary" id="goDeals" type="button">Jetzt Deals ansehen</button>
+          <a class="btn" href="#sell">Verkaufen</a>
+        </div>
+        <div class="kpi hero-kpi">
+          <div class="box"><b>taeglich</b><small>Neue Deals im Shop</small></div>
+          <div class="box"><b>100+</b><small>Partner-Shops</small></div>
+        </div>
+          </div>
+          <div class="hero-visual" aria-label="Top Kategorien in Bildern">
+            <a class="tile tall" href="mode.html">
+              <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=900&auto=format&fit=crop" alt="Mode und Accessoires" loading="lazy" />
+              <span class="tag">Mode & Style</span>
+            </a>
+            <a class="tile" href="elektronik.html">
+              <img src="https://images.unsplash.com/photo-1511385348-a52b4a160dc2?q=80&w=700&auto=format&fit=crop" alt="Smartphone und Technik" loading="lazy" />
+              <span class="tag">Elektronik</span>
+            </a>
+            <a class="tile" href="haushalt.html">
+              <img src="https://images.unsplash.com/photo-1503602642458-232111445657?q=80&w=700&auto=format&fit=crop" alt="Wohnaccessoires im Wohnzimmer" loading="lazy" />
+              <span class="tag">Home</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="title">Trust & Transparency</h2>
+      <div class="trust">
+        <p class="sub" style="margin-bottom:10px">Affiliate-Hinweis: Links fuehren zu Partnern. Du zahlst nicht mehr.</p>
+        <ul class="trust-list">
+          <li>Transparente Hinweise bei jedem Deal</li>
+          <li>Nur Angebote mit echtem Preisvorteil</li>
+          <li>Klare Partner-Auswahl und Bewertungen</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="title">Features</h2>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <h3>Preisvergleich</h3>
+          <p>Vergleiche Partnerpreise direkt beim Deal.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Deal-Alerts</h3>
+          <p>Speichere Alerts und verpasse keine Angebote.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Favoriten</h3>
+          <p>Merke dir Top-Deals fuer spaeter.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Partner-Bewertungen</h3>
+          <p>Mehr Sicherheit durch echte Reviews.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="title">Kategorien</h2>
+      <p class="sub">Finde schnell, was du suchst.</p>
+      <div class="chip-grid">
+        <button class="chip" type="button" data-cat="Elektronik">Elektronik</button>
+        <button class="chip" type="button" data-cat="Haushalt">Haushalt</button>
+        <button class="chip" type="button" data-cat="Mode">Mode</button>
+        <button class="chip" type="button" data-cat="Auto">Auto</button>
+        <button class="chip" type="button" data-cat="Gaming">Gaming</button>
+        <button class="chip" type="button" data-cat="Beauty">Beauty</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="title">Foto-Highlights</h2>
+      <p class="sub">Inspiration aus beliebten Kategorien - taeglich kuratiert.</p>
+      <div class="photo-grid" aria-label="Beliebte Kategorien als Fotogalerie">
+        <a class="shot tall" href="haushalt.html">
+          <img src="https://images.unsplash.com/photo-1489515217757-5fd1be406fef?q=80&w=1000&auto=format&fit=crop" alt="Kuechengeraete und Haushalt" loading="lazy" />
+          <span class="label">Haushalt</span>
+        </a>
+        <a class="shot wide" href="outdoor.html">
+          <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=1200&auto=format&fit=crop" alt="Outdoor und Freizeit" loading="lazy" />
+          <span class="label">Outdoor</span>
+        </a>
+        <a class="shot" href="mode.html">
+          <img src="https://images.unsplash.com/photo-1512436991641-6745cdb1723f?q=80&w=800&auto=format&fit=crop" alt="Mode und Shopping" loading="lazy" />
+          <span class="label">Fashion</span>
+        </a>
+        <a class="shot" href="elektronik.html">
+          <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=800&auto=format&fit=crop" alt="Laptop und Technik" loading="lazy" />
+          <span class="label">Tech</span>
+        </a>
+        <a class="shot wide" href="sneaker.html">
+          <img src="https://images.unsplash.com/photo-1491553895911-0055eca6402d?q=80&w=1200&auto=format&fit=crop" alt="Sneaker und Schuhe" loading="lazy" />
+          <span class="label">Sneaker</span>
+        </a>
+        <a class="shot" href="beauty.html">
+          <img src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=800&auto=format&fit=crop" alt="Kosmetik und Beauty" loading="lazy" />
+          <span class="label">Beauty</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="sell" class="section">
+    <div class="wrap">
+      <img id="sellSticker" class="sell-sticker" alt="" />
+      <h2 class="title"><span id="sellEmoji" class="emoji" aria-hidden="true"></span><span id="sellTitleText">Kaufen & Verkaufen mit einem Account</span></h2>
+      <p class="sub" id="sellSubText">Mit einem Konto kannst du gleichzeitig Deals entdecken und eigene Angebote einstellen.</p>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <h3>Ein Konto, beides</h3>
+          <p>Registriere dich einmal und nutze Kaufen und Verkaufen parallel.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Angebote einstellen</h3>
+          <p>Erstelle Deals mit Preis, Beschreibung und Link - sofort sichtbar.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Deals entdecken</h3>
+          <p>Finde Top-Angebote, speichere Favoriten und richte Alerts ein.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Dashboard im Blick</h3>
+          <p>Verwalte deine Deals und behalte Klicks im Auge.</p>
+        </div>
+      </div>
+      <div class="cta-row" style="margin-top:16px">
+        <a class="btn primary" href="profile.html">Account erstellen</a>
+        <a class="btn" href="how.html">Mehr erfahren</a>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="kontakt" class="section">
+    <div class="wrap">
+      <h2 class="title">Kontakt</h2>
+      <p class="sub">Fragen? Hier findest du Hilfe und weitere Infos.</p>
+      <div class="row">
+        <a class="btn primary" href="kontakt.html">Kontakt</a>
+</div>
+    </div>
+  </section>
+
+  <section id="rechtliches" class="section">
+    <div class="wrap">
+      <h2 class="title">Rechtliches</h2>
+      <p class="sub">Pflichtangaben und Hinweise zur Datenverarbeitung.</p>
+      <div class="legal-grid">
+        <div class="legal-card">
+          <h3>Impressum</h3>
+          <p>Angaben gemaess 5 TMG, Kontakt und Unternehmensdaten.</p>
+          <div class="row" style="margin-top:10px">
+            <a class="btn" href="impressum.html">Impressum ansehen</a>
+          </div>
+        </div>
+        <div class="legal-card">
+          <h3>Datenschutz</h3>
+          <p>Informationen nach DSGVO zur Verarbeitung personenbezogener Daten.</p>
+          <div class="row" style="margin-top:10px">
+            <a class="btn" href="datenschutz.html">Datenschutz ansehen</a>
+          </div>
+        </div>
+        <div class="legal-card">
+          <h3>Cookie-Banner</h3>
+          <p>Wir nutzen nur technisch notwendige Cookies. Optionales Tracking ist standardmaessig aus.</p>
+        </div>
+        <div class="legal-card">
+          <h3>DSGVO-Konformitaet</h3>
+          <p>Datensparsamkeit, Transparenz und Widerrufsmoglichkeiten sind umgesetzt.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <div class="row" style="justify-content:space-between; align-items:center">
+        <div>© <span id="year"></span> Quicko</div>
+        <div class="muted">
+          Affiliate-Hinweis: Bei Käufen über Links erhalten wir ggf. Provision. Für dich keine Mehrkosten.
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div class="cookie-banner" id="cookieBanner" role="dialog" aria-live="polite">
+    <b>Cookies & Datenschutz</b>
+    <div class="muted" style="margin-top:6px">
+      Wir verwenden nur notwendige Cookies fuer Login und Sicherheit. Details findest du in der Datenschutzseite.
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="cookieAccept" type="button">OK</button>
+      <button class="btn" id="cookieDecline" type="button">Nur notwendig</button>
+      <a class="btn" href="datenschutz.html">Details</a>
+    </div>
+  </div>
+
+  <!-- Overlay + Toast -->
+  <div class="overlay" id="overlay"></div>
+  <div class="toast" id="toast"></div>
+
+  <!-- Auth Modal -->
+  <div class="modal" id="authModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="mhead">
+        <b id="authTitle">Anmelden</b>
+        <button class="btn" id="authClose" type="button">Schließen</button>
+      </div>
+      <div class="mbody">
+        <div class="row" style="margin-bottom:10px">
+          <button class="btn" id="tabLogin" type="button" style="flex:1">Login</button>
+          <button class="btn" id="tabSignup" type="button" style="flex:1">Sign up</button>
+        </div>
+
+        <div class="field">
+          <label for="role">Rolle</label>
+          <select id="role" class="select" style="width:100%">
+            <option value="customer">Kunde</option>
+            <option value="merchant">Anbieter / Merchant</option>
+            <option value="courier">Lieferdienst / Courier</option>
+          </select>
+        </div>
+
+        <div class="field" id="fieldName">
+          <label for="fullName">Name</label>
+          <input id="fullName" placeholder="Dein Name" />
+        </div>
+
+        <div class="field" id="fieldCompany" style="display:none">
+          <label for="company">Shop/Firma (optional)</label>
+          <input id="company" placeholder="z. B. Partner Shop Köln" />
+        </div>
+
+        <div class="field">
+          <label for="email">E-Mail</label>
+          <input id="email" type="email" placeholder="name@email.de" />
+        </div>
+
+        <div class="field">
+          <label for="pass">Passwort</label>
+          <input id="pass" type="password" placeholder="mind. 8 Zeichen" />
+        </div>
+
+        <button class="btn primary" id="authSubmit" type="button" style="width:100%">Login</button>
+      </div>
+    </div>
+  </div>
+  <!-- Profile Modal -->
+  <div class="modal" id="profileModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="mhead">
+        <b>Profil bearbeiten</b>
+        <button class="btn" id="profileClose" type="button">Schließen</button>
+      </div>
+      <div class="mbody">
+        <div class="field">
+          <label for="pName">Name</label>
+          <input id="pName" />
+        </div>
+        <div class="field">
+          <label for="pPhone">Telefon</label>
+          <input id="pPhone" />
+        </div>
+        <div class="field" id="pCompanyWrap" style="display:none">
+          <label for="pCompany">Firma</label>
+          <input id="pCompany" />
+        </div>
+        <button class="btn primary" id="saveProfile" type="button" style="width:100%">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Deal Editor Modal (Merchant) -->
+  <div class="modal" id="dealModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="mhead">
+        <b id="dealModalTitle">Deal</b>
+        <button class="btn" id="dealClose" type="button">Schließen</button>
+      </div>
+      <div class="mbody">
+        <input type="hidden" id="dealId" />
+        <div class="field">
+          <label for="dTitle">Titel</label>
+          <input id="dTitle" placeholder="z. B. Bluetooth Kopfhörer" />
+        </div>
+        <div class="field">
+          <label for="dDesc">Beschreibung</label>
+          <textarea id="dDesc" placeholder="Kurz & verkaufsstark (max. 2–3 Sätze)"></textarea>
+        </div>
+        <div class="row">
+          <div class="field" style="flex:1">
+            <label for="dPrice">Preis (EUR)</label>
+            <input id="dPrice" type="number" step="0.01" placeholder="19.99" />
+          </div>
+          <div class="field" style="flex:1">
+            <label for="dSource">Quelle</label>
+            <select id="dSource" class="select" style="width:100%">
+              <option>Amazon</option>
+              <option>AliExpress</option>
+              <option>Temu</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field" style="flex:1">
+            <label for="dCategory">Kategorie</label>
+            <input id="dCategory" placeholder="Elektronik" />
+          </div>
+          <div class="field" style="flex:1">
+            <label for="dBadge">Badge</label>
+            <input id="dBadge" placeholder="Top Deal" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="dImage">Bild-URL</label>
+          <input id="dImage" placeholder="https://..." />
+        </div>
+        <div class="field">
+          <label for="dUrl">Affiliate-Link</label>
+          <input id="dUrl" placeholder="https://..." />
+        </div>
+        <div class="field">
+          <label>
+            <input id="dActive" type="checkbox" checked />
+            Aktiv (sichtbar in Deals)
+          </label>
+        </div>
+        <button class="btn primary" id="saveDeal" type="button" style="width:100%">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alert Modal (Customer) -->
+  <div class="modal" id="alertModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="mhead">
+        <b>Alert erstellen</b>
+        <button class="btn" id="alertClose" type="button">Schließen</button>
+      </div>
+      <div class="mbody">
+        <div class="field">
+          <label for="aKeyword">Keyword (optional)</label>
+          <input id="aKeyword" placeholder="z. B. iPhone, Kopfhörer" />
+        </div>
+        <div class="field">
+          <label for="aCategory">Kategorie (optional)</label>
+          <input id="aCategory" placeholder="z. B. Elektronik" />
+        </div>
+        <div class="field">
+          <label for="aMax">Max Preis (optional)</label>
+          <input id="aMax" type="number" step="0.01" placeholder="99.99" />
+        </div>
+        <button class="btn primary" id="saveAlert" type="button" style="width:100%">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Area Modal (Courier) -->
+  <div class="modal" id="areaModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="mhead">
+        <b>Gebiet hinzufügen</b>
+        <button class="btn" id="areaClose" type="button">Schließen</button>
+      </div>
+      <div class="mbody">
+        <div class="field">
+          <label for="city">Stadt</label>
+          <input id="city" placeholder="Köln" />
+        </div>
+        <div class="field">
+          <label for="postcode">PLZ (optional)</label>
+          <input id="postcode" placeholder="50667" />
+        </div>
+        <button class="btn primary" id="saveArea" type="button" style="width:100%">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Portal Modal (Partner + Dashboard) -->
+  <div class="modal" id="portalModal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="width:min(980px, 96vw)">
+      <div class="mhead">
+        <b>Partner & Dashboard</b>
+        <button class="btn" id="portalClose" type="button">Schliessen</button>
+      </div>
+      <div class="mbody">
+        <div class="section" style="padding-top:6px">
+          <h2 class="title">Partner / Anbieter</h2>
+          <p class="sub">
+            Als Anbieter (Merchant) kannst du Deals veroeffentlichen und Klick-Statistiken sehen.
+            Lieferdienste (Courier) verwalten Gebiete und Verfuegbarkeit.
+          </p>
+
+          <div class="row">
+            <button class="btn primary" id="openAuthMerchant" type="button">Als Anbieter registrieren</button>
+            <button class="btn" id="openAuthCourier" type="button">Als Lieferdienst registrieren</button>
+          </div>
+
+          <div class="hr"></div>
+          <p class="sub" style="margin:0">
+            Rechtshinweis: Affiliate-Links muessen transparent gekennzeichnet werden. Quicko zeigt deshalb den Provisions-Hinweis auf der Startseite und im Footer.
+          </p>
+        </div>
+
+        <div class="hr"></div>
+
+        <section id="dashboard" class="section" data-requires-auth="true" style="padding-top:6px">
+          <h2 class="title">Dashboard</h2>
+          <p class="sub">Deine Funktionen basieren auf deiner Rolle.</p>
+
+          <div class="card" style="min-height:auto">
+            <div class="body">
+              <h3 class="name" style="font-size:18px">Bereich auswaehlen</h3>
+              <p class="desc">Waehle, welche Funktionen du sehen moechtest.</p>
+              <div class="row" id="dashboardChoice">
+                <button class="btn" type="button" data-role="customer">Kunde</button>
+                <button class="btn" type="button" data-role="merchant">Merchant</button>
+                <button class="btn" type="button" data-role="courier">Courier</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <!-- Profile -->
+          <div class="card" style="min-height:auto">
+            <div class="body">
+              <div class="split">
+                <div>
+                  <h3 class="name" style="font-size:18px">Profil</h3>
+                  <p class="desc" id="meLine">-</p>
+                </div>
+                <div class="row">
+                  <button class="btn" id="btnEditProfile" type="button">Profil bearbeiten</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <!-- Customer -->
+          <div data-requires-auth="true" data-role="customer">
+            <div class="split">
+              <h3 class="title" style="margin:0">Kunde</h3>
+              <div class="row">
+                <button class="btn primary" id="btnAddAlert" type="button">Alert erstellen</button>
+              </div>
+            </div>
+            <p class="sub">Favoriten und Alerts werden in der Datenbank gespeichert.</p>
+
+            <div class="row">
+              <div class="card" style="flex:1; min-height:auto">
+                <div class="body">
+                  <h4 class="name">Favoriten</h4>
+                  <div id="favList" class="row" style="flex-direction:column; gap:10px"></div>
+                </div>
+              </div>
+
+              <div class="card" style="flex:1; min-height:auto">
+                <div class="body">
+                  <h4 class="name">Alerts</h4>
+                  <div id="alertList" class="row" style="flex-direction:column; gap:10px"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Merchant -->
+          <div data-requires-auth="true" data-role="merchant" style="margin-top:18px">
+            <div class="split">
+              <h3 class="title" style="margin:0">Anbieter / Merchant</h3>
+              <div class="row">
+                <button class="btn primary" id="btnNewDeal" type="button">Neuen Deal</button>
+              </div>
+            </div>
+            <p class="sub">Deals erstellen/bearbeiten/loeschen. Klicks werden automatisch getrackt.</p>
+
+            <div class="kpi">
+              <div class="box"><b id="kpiDeals">0</b><small>Aktive Deals</small></div>
+              <div class="box"><b id="kpiClicks">0</b><small>Klicks (30 Tage)</small></div>
+            </div>
+
+            <div class="row" style="margin-top:12px">
+              <div class="card" style="flex:1; min-height:auto">
+                <div class="body">
+                  <h4 class="name">Meine Deals</h4>
+                  <div id="myDeals" class="row" style="flex-direction:column; gap:10px"></div>
+                </div>
+              </div>
+
+              <div class="card" style="flex:1; min-height:auto">
+                <div class="body">
+                  <h4 class="name">Klick-Statistiken</h4>
+                  <div id="clickStats" class="row" style="flex-direction:column; gap:10px"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Courier -->
+          <div data-requires-auth="true" data-role="courier" style="margin-top:18px">
+            <div class="split">
+              <h3 class="title" style="margin:0">Lieferdienst / Courier</h3>
+              <div class="row">
+                <button class="btn primary" id="btnAddArea" type="button">Gebiet hinzufuegen</button>
+              </div>
+            </div>
+            <p class="sub">Gebiete & Online-Status werden gespeichert.</p>
+
+            <div class="row">
+              <div class="card" style="flex:1; min-height:auto">
+                <div class="body">
+                  <h4 class="name">Verfuegbarkeit</h4>
+                  <div class="row" style="align-items:center">
+                    <button class="btn" id="btnToggleOnline" type="button">Online/Offline</button>
+                    <span class="muted" id="onlineState">-</span>
+                  </div>
+                  <div class="field" style="margin-top:10px">
+                    <label for="courierNote">Notiz</label>
+                    <input id="courierNote" placeholder="z. B. bis 22:00 verfuegbar" />
+                  </div>
+                  <button class="btn primary" id="btnSaveAvailability" type="button">Speichern</button>
+                </div>
+              </div>
+
+              <div class="card" style="flex:1; min-height:auto">
+                <div class="body">
+                  <h4 class="name">Liefergebiete</h4>
+                  <div id="areaList" class="row" style="flex-direction:column; gap:10px"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    // =========================
+    // CONFIG (SET YOUR KEYS)
+    // =========================
+    const SUPABASE_URL = "https://cmwrlybiuhjtagbvvrke.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_Y-gSdzgmIy8X1275ggIO9A_qtKxbHcy";
+    const supa = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // =========================
+    // UTIL
+    // =========================
+    const $ = (s) => document.querySelector(s);
+    const $$ = (s) => Array.from(document.querySelectorAll(s));
+    const fmtEUR = (n) => (n === null || n === undefined || n === "") ? "-" : new Intl.NumberFormat('de-DE', { style:'currency', currency:'EUR' }).format(Number(n));
+    function toast(msg){
+      const t = $("#toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(()=> t.classList.remove("show"), 2600);
+    }
+    function showOverlay(on){ $("#overlay").classList.toggle("show", !!on); }
+    function openModal(id){ showOverlay(true); document.getElementById(id).classList.add("show"); }
+    function closeModal(id){ document.getElementById(id).classList.remove("show"); syncOverlay(); }
+    function syncOverlay(){
+      const any = $$(".modal").some(m => m.classList.contains("show"));
+      showOverlay(any);
+    }
+    function scrollToId(id){ document.getElementById(id)?.scrollIntoView({behavior:"smooth"}); }
+
+    // =========================
+    // THEME
+    // =========================
+    const themeKey = "quicko_theme";
+    function setTheme(t, persist = true){
+      document.documentElement.setAttribute("data-theme", t);
+      if (persist) localStorage.setItem(themeKey, t);
+    }
+    function getAutoTheme(){
+      const hour = new Date().getHours();
+      return (hour >= 7 && hour < 19) ? "light" : "dark";
+    }
+    function applyAutoTheme(){ setTheme(getAutoTheme(), false); }
+
+    // =========================
+    // AUTH + PROFILE
+    // =========================
+    const adminEmails = ["rawandi@web.de"];
+    let authMode = "login";
+    let me = null;          // auth user
+    let profile = null;     // profiles row
+    let dashboardChoice = null;
+
+    function isAdminUser(){
+      return !!me && adminEmails.includes(me.email || "");
+    }
+
+    function setAuthMode(mode){
+      authMode = mode;
+      $("#authTitle").textContent = mode === "login" ? "Anmelden" : "Registrieren";
+      $("#authSubmit").textContent = mode === "login" ? "Login" : "Sign up";
+      $("#fieldName").style.display = mode === "signup" ? "block" : "none";
+      toggleCompanyField();
+    }
+    function toggleCompanyField(){
+      const r = $("#role").value;
+      const show = (authMode === "signup") && (r === "merchant" || r === "courier");
+      $("#fieldCompany").style.display = show ? "block" : "none";
+    }
+
+    async function fetchProfile(){
+      if(!me) return null;
+      const { data, error } = await supa.from("profiles").select("*").eq("id", me.id).single();
+      if(error) return null;
+      return data;
+    }
+
+    async function upsertProfile(payload){
+      const { error } = await supa.from("profiles").upsert(payload, { onConflict:"id" });
+      if(error) throw error;
+    }
+
+    function setIconLabel(el, label){
+      if(!el) return;
+      el.setAttribute("aria-label", label);
+      el.setAttribute("title", label);
+      const span = el.querySelector(".btn-label");
+      if(span) span.textContent = label;
+    }
+
+    function applyAccess(){
+      // nav + buttons
+      setIconLabel($("#btnAuth"), me ? (profile?.full_name || me.email) : "Profil");
+
+      // role-only buttons
+      $$("[data-requires-auth='true']").forEach(node => {
+        const needRole = node.getAttribute("data-role");
+        let allowed = !!me;
+        if(allowed && needRole) allowed = (profile?.role === needRole);
+
+        if(node.tagName.toLowerCase() === "a"){
+          node.style.display = allowed ? "" : "none";
+        } else {
+          node.style.display = allowed ? "" : "none";
+        }
+      });
+
+      // dashboard visibility per role (sections/divs)
+      $$("[data-role]").forEach(node => {
+        if(!node.closest("#dashboard")) return;
+        node.style.display = "none";
+      });
+
+      if (me && profile && dashboardChoice) {
+        const target = document.querySelector(`#dashboard [data-role="${dashboardChoice}"]`);
+        if (target && profile.role === dashboardChoice) target.style.display = "";
+      }
+
+      // dashboard itself
+      $("#dashboard").style.display = me ? "" : "none";
+
+      // admin link
+      const adminLink = $("#navAdmin");
+      if (adminLink) adminLink.style.display = isAdminUser() ? "" : "none";
+
+      // portal + merchant button (admin-only)
+      const portalBtn = $("#btnPortal");
+      if (portalBtn) portalBtn.style.display = isAdminUser() ? "inline-flex" : "none";
+      const addDealBtn = $("#btnBecomeMerchant");
+      if (addDealBtn) addDealBtn.style.display = isAdminUser() ? "inline-flex" : "none";
+    }
+
+    function setDashboardChoice(role){
+      if(!me || !profile) return;
+      if(profile.role !== role){
+        toast("Kein Zugriff fuer diese Rolle.");
+        return;
+      }
+      dashboardChoice = role;
+      $$("#dashboardChoice .btn").forEach(btn => {
+        btn.classList.toggle("choice-active", btn.getAttribute("data-role") === role);
+      });
+      applyAccess();
+    }
+
+    async function doSignup(){
+      const role = $("#role").value;
+      const full_name = ($("#fullName").value || "").trim();
+      const company_name = ($("#company").value || "").trim();
+      const email = ($("#email").value || "").trim();
+      const pass = ($("#pass").value || "").trim();
+
+      if(!email.includes("@")) return toast("Bitte gültige E-Mail eingeben.");
+      if(pass.length < 8) return toast("Passwort: mind. 8 Zeichen.");
+      if(full_name.length < 2) return toast("Bitte Name eingeben.");
+
+      const { data, error } = await supa.auth.signUp({ email, password: pass });
+      if(error) return toast("Sign up fehlgeschlagen: " + error.message);
+
+      me = data.user;
+      if(!me){
+        toast("Registrierung ok. Bitte E-Mail bestätigen (falls aktiviert).");
+        return;
+      }
+
+      await upsertProfile({ id: me.id, role, full_name, company_name: company_name || null });
+      profile = await fetchProfile();
+      applyAccess();
+      closeModal("authModal");
+      toast("Account erstellt: " + role);
+      await refreshAll();
+    }
+
+    async function doLogin(){
+      const email = ($("#email").value || "").trim();
+      const pass = ($("#pass").value || "").trim();
+      if(!email.includes("@") || pass.length < 4) return toast("Bitte E-Mail/Passwort prüfen.");
+
+      const { data, error } = await supa.auth.signInWithPassword({ email, password: pass });
+      if(error) return toast("Login fehlgeschlagen: " + error.message);
+
+      me = data.user;
+      profile = await fetchProfile();
+      applyAccess();
+      closeModal("authModal");
+      toast("Eingeloggt");
+      await refreshAll();
+    }
+
+    async function doLogout(){
+      const { error } = await supa.auth.signOut();
+      if(error) return toast("Logout fehlgeschlagen: " + error.message);
+      me = null; profile = null; dashboardChoice = null;
+      applyAccess();
+      toast("Ausgeloggt");
+      await renderDeals();
+    }
+
+    // =========================
+    // DEALS (REAL)
+    // =========================
+    function dealCard(d){
+      const img = d.image_url ? `<img src="${d.image_url}" alt="" loading="lazy" />` : "";
+      const badge = d.badge ? `<span class="badge">${escapeHtml(d.badge)}</span>` : "";
+      const price = (d.price !== null && d.price !== undefined) ? fmtEUR(d.price) : "-";
+      const src = d.source_platform ? escapeHtml(d.source_platform) : "Other";
+      const cat = d.category ? escapeHtml(d.category) : "—";
+
+      const favBtn = me && profile?.role === "customer"
+        ? `<button class="btn" type="button" onclick="toggleFavorite('${d.id}')">Favorit</button>`
+        : "";
+
+      return `
+        <article class="card deal-card">
+          <div class="img">${badge}${img}</div>
+          <div class="body">
+            <div class="split">
+              <div>
+                <h3 class="name">${escapeHtml(d.title)}</h3>
+                <p class="desc">${escapeHtml(d.description || "")}</p>
+              </div>
+              <div style="text-align:right">
+                <div style="font-weight:950">${price}</div>
+                <div class="muted" style="font-size:12px">${src}</div>
+              </div>
+            </div>
+            <div class="row" style="margin-top:2px">
+              <span class="muted" style="font-size:12px">Kategorie: ${cat}</span>
+            </div>
+            <div class="row" style="margin-top:auto">
+              <button class="btn primary" type="button" onclick="clickOut('${d.id}', '${escapeAttr(d.affiliate_url)}')">Jetzt kaufen</button>
+              ${favBtn}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    let homeSupabaseDeals = [];
+    const localProductsKey = "quicko_products";
+    const customProductsKey = "quicko_custom_products";
+
+    function loadLocalProducts(){
+      try{
+        const raw = localStorage.getItem(localProductsKey);
+        if(!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      }catch(e){
+        return [];
+      }
+    }
+    function loadCustomProducts(){
+      try{
+        const raw = localStorage.getItem(customProductsKey);
+        if(!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      }catch(e){
+        return [];
+      }
+    }
+    function normalizeLocalProduct(p){
+      const partner = p.partner || "Other";
+      const source = ["Amazon","AliExpress","Temu"].includes(partner) ? partner : "Other";
+      return {
+        id: `l_${p.id}`,
+        title: p.name || "Deal",
+        description: p.desc || "",
+        price: p.price ?? null,
+        source_platform: source,
+        affiliate_url: p.link || "",
+        image_url: p.image || "",
+        category: p.cat || "",
+        badge: p.badge || "",
+        created_at: null,
+      };
+    }
+    function normalizeCustomProduct(p){
+      const partner = p.partner || "Other";
+      const source = ["Amazon","AliExpress","Temu"].includes(partner) ? partner : "Other";
+      const images = Array.isArray(p.images) ? p.images.filter(Boolean) : [];
+      return {
+        id: `c_${p.id}`,
+        title: p.name || "Deal",
+        description: p.desc || "",
+        price: p.price ?? null,
+        source_platform: source,
+        affiliate_url: p.link || "",
+        image_url: images[0] || "",
+        category: p.category || "",
+        badge: p.badge || "",
+        created_at: null,
+      };
+    }
+    async function loadHomeSupabaseDeals(){
+      const { data, error } = await supa
+        .from("deals")
+        .select("id,title,description,price,source_platform,affiliate_url,image_url,category,badge,created_at,is_active")
+        .eq("is_active", true)
+        .limit(200);
+      if(error) return [];
+      return Array.isArray(data) ? data : [];
+    }
+    function getHomeDeals(){
+      const local = loadLocalProducts().map(normalizeLocalProduct);
+      const custom = loadCustomProducts().map(normalizeCustomProduct);
+      return [...homeSupabaseDeals, ...custom, ...local];
+    }
+
+    async function renderDeals(){
+      if (!document.getElementById("dealGrid")) return;
+      const q = ($("#q").value || "").trim().toLowerCase();
+      const cat = ($("#cat").value || "").trim();
+      const src = ($("#src").value || "").trim();
+      const sort = $("#sort").value;
+
+      if(!homeSupabaseDeals.length){
+        homeSupabaseDeals = await loadHomeSupabaseDeals();
+      }
+      let list = getHomeDeals();
+
+      if(cat) list = list.filter(d => String(d.category || "").toLowerCase() === cat.toLowerCase());
+      if(src) list = list.filter(d => String(d.source_platform || "") === src);
+      if(q){
+        list = list.filter(d =>
+          String(d.title || "").toLowerCase().includes(q) ||
+          String(d.description || "").toLowerCase().includes(q)
+        );
+      }
+
+      if(sort === "new") list = list.sort((a,b)=> (b.created_at || "").localeCompare(a.created_at || ""));
+      if(sort === "price_asc") list = list.sort((a,b)=> (a.price ?? 0) - (b.price ?? 0));
+      if(sort === "price_desc") list = list.sort((a,b)=> (b.price ?? 0) - (a.price ?? 0));
+
+      $("#dealGrid").innerHTML = list.map(dealCard).join("") || `<div class="muted">Keine Deals gefunden.</div>`;
+    }
+
+    // Click tracking + redirect
+    async function clickOut(dealId, url){
+      // 1) write click
+      try{
+        await supa.from("deal_clicks").insert({
+          deal_id: dealId,
+          user_id: me ? me.id : null,
+          ref: location.href
+        });
+      }catch(e){
+        // not blocking redirect
+      }
+      // 2) open external
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    // =========================
+    // FAVORITES (REAL)
+    // =========================
+    async function toggleFavorite(dealId){
+      if(!me) return (toast("Bitte anmelden."), openModal("authModal"));
+      if(profile?.role !== "customer") return toast("Favoriten sind nur für Kunden.");
+
+      // check exists
+      const { data } = await supa.from("favorites").select("deal_id").eq("user_id", me.id).eq("deal_id", dealId).maybeSingle();
+      if(data){
+        const { error } = await supa.from("favorites").delete().eq("user_id", me.id).eq("deal_id", dealId);
+        if(error) return toast(error.message);
+        toast("Favorit entfernt");
+      } else {
+        const { error } = await supa.from("favorites").insert({ user_id: me.id, deal_id: dealId });
+        if(error) return toast(error.message);
+        toast("Favorit gespeichert");
+      }
+      await loadCustomerDashboard();
+    }
+
+    async function loadFavorites(){
+      if(!me) return;
+      const { data, error } = await supa
+        .from("favorites")
+        .select("deal_id, created_at, deals:deal_id (id,title,price,source_platform)")
+        .eq("user_id", me.id)
+        .order("created_at", { ascending:false });
+
+      if(error){ $("#favList").innerHTML = `<div class="muted">${escapeHtml(error.message)}</div>`; return; }
+      $("#favList").innerHTML = (data || []).map(x => `
+        <div style="border:1px solid var(--stroke);background:rgba(255,255,255,.03);border-radius:16px;padding:12px">
+          <div class="split">
+            <div>
+              <b>${escapeHtml(x.deals?.title || "—")}</b>
+              <div class="muted" style="margin-top:4px">${fmtEUR(x.deals?.price)} · ${escapeHtml(x.deals?.source_platform || "Other")}</div>
+            </div>
+            <button class="btn" type="button" onclick="toggleFavorite('${x.deal_id}')">Entfernen</button>
+          </div>
+        </div>
+      `).join("") || `<div class="muted">Noch keine Favoriten.</div>`;
+    }
+
+    // =========================
+    // ALERTS (REAL)
+    // =========================
+    async function loadAlerts(){
+      if(!me) return;
+      const { data, error } = await supa.from("alerts").select("*").eq("user_id", me.id).order("created_at", { ascending:false });
+      if(error){ $("#alertList").innerHTML = `<div class="muted">${escapeHtml(error.message)}</div>`; return; }
+
+      $("#alertList").innerHTML = (data || []).map(a => `
+        <div style="border:1px solid var(--stroke);background:rgba(255,255,255,.03);border-radius:16px;padding:12px">
+          <div class="split">
+            <div>
+              <b>${escapeHtml(a.keyword || "Alert")}</b>
+              <div class="muted" style="margin-top:4px">
+                ${escapeHtml(a.category || "Alle Kategorien")}
+                ${a.max_price ? " · max " + fmtEUR(a.max_price) : ""}
+                · ${a.is_active ? "aktiv" : "inaktiv"}
+              </div>
+            </div>
+            <div class="row">
+              <button class="btn" type="button" onclick="toggleAlert('${a.id}', ${!a.is_active})">${a.is_active ? "Stop" : "Start"}</button>
+              <button class="btn danger" type="button" onclick="deleteAlert('${a.id}')">Löschen</button>
+            </div>
+          </div>
+        </div>
+      `).join("") || `<div class="muted">Noch keine Alerts.</div>`;
+    }
+
+    async function saveAlert(){
+      if(!me) return toast("Bitte anmelden.");
+      const keyword = ($("#aKeyword").value || "").trim() || null;
+      const category = ($("#aCategory").value || "").trim() || null;
+      const max_price = ($("#aMax").value || "").trim();
+      const maxVal = max_price ? Number(max_price) : null;
+
+      const { error } = await supa.from("alerts").insert({
+        user_id: me.id,
+        keyword,
+        category,
+        max_price: maxVal
+      });
+      if(error) return toast(error.message);
+
+      closeModal("alertModal");
+      $("#aKeyword").value = ""; $("#aCategory").value = ""; $("#aMax").value = "";
+      toast("Alert gespeichert");
+      await loadCustomerDashboard();
+    }
+
+    async function toggleAlert(id, active){
+      const { error } = await supa.from("alerts").update({ is_active: active }).eq("id", id).eq("user_id", me.id);
+      if(error) return toast(error.message);
+      await loadAlerts();
+    }
+
+    async function deleteAlert(id){
+      const { error } = await supa.from("alerts").delete().eq("id", id).eq("user_id", me.id);
+      if(error) return toast(error.message);
+      toast("Alert gelöscht");
+      await loadAlerts();
+    }
+    // =========================
+    // MERCHANT (REAL CRUD + STATS)
+    // =========================
+    async function loadMerchantDeals(){
+      if(!me || profile?.role !== "merchant") return;
+
+      const { data, error } = await supa.from("deals")
+        .select("*")
+        .eq("merchant_id", me.id)
+        .order("created_at", { ascending:false });
+
+      if(error){ $("#myDeals").innerHTML = `<div class="muted">${escapeHtml(error.message)}</div>`; return; }
+
+      const activeCount = (data || []).filter(d => d.is_active).length;
+      $("#kpiDeals").textContent = String(activeCount);
+
+      $("#myDeals").innerHTML = (data || []).map(d => `
+        <div style="border:1px solid var(--stroke);background:rgba(255,255,255,.03);border-radius:16px;padding:12px">
+          <div class="split">
+            <div>
+              <b>${escapeHtml(d.title)}</b>
+              <div class="muted" style="margin-top:4px">
+                ${fmtEUR(d.price)} · ${escapeHtml(d.source_platform || "Other")} · ${d.is_active ? "aktiv" : "inaktiv"}
+              </div>
+            </div>
+            <div class="row">
+              <button class="btn" type="button" onclick="editDeal('${d.id}')">Bearbeiten</button>
+              <button class="btn danger" type="button" onclick="deleteDeal('${d.id}')">Löschen</button>
+            </div>
+          </div>
+        </div>
+      `).join("") || `<div class="muted">Noch keine Deals. Erstelle deinen ersten Deal.</div>`;
+    }
+
+    async function loadMerchantClicks(){
+      if(!me || profile?.role !== "merchant") return;
+
+      // clicks last 30 days
+      const since = new Date(Date.now() - 30*24*60*60*1000).toISOString();
+      const { data, error } = await supa.from("deal_clicks")
+        .select("id, created_at, deal_id, deals:deal_id (id,title,merchant_id)")
+        .gte("created_at", since)
+        .order("created_at", { ascending:false });
+
+      if(error){ $("#clickStats").innerHTML = `<div class="muted">${escapeHtml(error.message)}</div>`; return; }
+
+      // filter only own deals (RLS already, but keep safe)
+      const rows = (data || []).filter(x => x.deals?.merchant_id === me.id);
+
+      $("#kpiClicks").textContent = String(rows.length);
+
+      // aggregate by deal title
+      const map = new Map();
+      for(const r of rows){
+        const key = r.deal_id;
+        const name = r.deals?.title || "—";
+        map.set(key, { title:name, count:(map.get(key)?.count || 0)+1 });
+      }
+      const agg = Array.from(map.values()).sort((a,b)=> b.count - a.count).slice(0, 12);
+
+      $("#clickStats").innerHTML = agg.map(a => `
+        <div style="border:1px solid var(--stroke);background:rgba(255,255,255,.03);border-radius:16px;padding:12px">
+          <div class="split">
+            <div><b>${escapeHtml(a.title)}</b></div>
+            <div class="muted">${a.count} Klicks</div>
+          </div>
+        </div>
+      `).join("") || `<div class="muted">Noch keine Klicks in den letzten 30 Tagen.</div>`;
+    }
+
+    function openDealModal(mode, data){
+      $("#dealModalTitle").textContent = mode === "new" ? "Neuer Deal" : "Deal bearbeiten";
+      $("#dealId").value = data?.id || "";
+      $("#dTitle").value = data?.title || "";
+      $("#dDesc").value = data?.description || "";
+      $("#dPrice").value = (data?.price ?? "");
+      $("#dSource").value = data?.source_platform || "Other";
+      $("#dCategory").value = data?.category || "";
+      $("#dBadge").value = data?.badge || "";
+      $("#dImage").value = data?.image_url || "";
+      $("#dUrl").value = data?.affiliate_url || "";
+      $("#dActive").checked = data?.is_active ?? true;
+      openModal("dealModal");
+    }
+
+    async function editDeal(id){
+      const { data, error } = await supa.from("deals").select("*").eq("id", id).single();
+      if(error) return toast(error.message);
+      openDealModal("edit", data);
+    }
+
+    async function saveDeal(){
+      if(!me || !isAdminUser()) return toast("Nur Admin kann Deals speichern.");
+
+      const id = $("#dealId").value || null;
+      const payload = {
+        merchant_id: me.id,
+        title: ($("#dTitle").value || "").trim(),
+        description: ($("#dDesc").value || "").trim() || null,
+        price: ($("#dPrice").value || "").trim() ? Number($("#dPrice").value) : null,
+        currency: "EUR",
+        source_platform: $("#dSource").value,
+        affiliate_url: ($("#dUrl").value || "").trim(),
+        image_url: ($("#dImage").value || "").trim() || null,
+        category: ($("#dCategory").value || "").trim() || null,
+        badge: ($("#dBadge").value || "").trim() || null,
+        is_active: $("#dActive").checked
+      };
+
+      if(payload.title.length < 3) return toast("Titel ist zu kurz.");
+      if(!payload.affiliate_url.startsWith("http")) return toast("Affiliate-Link muss mit http(s) starten.");
+
+      let res;
+      if(id){
+        res = await supa.from("deals").update(payload).eq("id", id).eq("merchant_id", me.id);
+      } else {
+        res = await supa.from("deals").insert(payload);
+      }
+      if(res.error) return toast(res.error.message);
+
+      closeModal("dealModal");
+      toast("Deal gespeichert");
+      await loadMerchantDashboard();
+      await renderDeals();
+    }
+
+    async function deleteDeal(id){
+      if(!confirm("Deal wirklich löschen?")) return;
+      const { error } = await supa.from("deals").delete().eq("id", id).eq("merchant_id", me.id);
+      if(error) return toast(error.message);
+      toast("Deal gelöscht");
+      await loadMerchantDashboard();
+      await renderDeals();
+    }
+
+    async function loadMerchantDashboard(){
+      await loadMerchantDeals();
+      await loadMerchantClicks();
+    }
+
+    // =========================
+    // COURIER (REAL)
+    // =========================
+    let courierOnline = false;
+
+    async function loadCourierAvailability(){
+      if(!me || profile?.role !== "courier") return;
+      const { data } = await supa.from("courier_availability").select("*").eq("courier_id", me.id).maybeSingle();
+      courierOnline = data?.is_online || false;
+      $("#onlineState").textContent = courierOnline ? "Online" : "Offline";
+      $("#courierNote").value = data?.note || "";
+    }
+
+    async function saveAvailability(){
+      if(!me || profile?.role !== "courier") return toast("Nur Courier.");
+      const note = ($("#courierNote").value || "").trim() || null;
+
+      // upsert
+      const { error } = await supa.from("courier_availability")
+        .upsert({ courier_id: me.id, is_online: courierOnline, note, updated_at: new Date().toISOString() }, { onConflict:"courier_id" });
+
+      if(error) return toast(error.message);
+      toast("Verfügbarkeit gespeichert");
+      await loadCourierAvailability();
+    }
+
+    async function loadAreas(){
+      if(!me || profile?.role !== "courier") return;
+      const { data, error } = await supa.from("courier_areas").select("*").eq("courier_id", me.id).order("created_at", { ascending:false });
+      if(error) return toast(error.message);
+
+      $("#areaList").innerHTML = (data || []).map(a => `
+        <div style="border:1px solid var(--stroke);background:rgba(255,255,255,.03);border-radius:16px;padding:12px">
+          <div class="split">
+            <div>
+              <b>${escapeHtml(a.city)}</b>
+              <div class="muted" style="margin-top:4px">${escapeHtml(a.postcode || "—")}</div>
+            </div>
+            <button class="btn danger" type="button" onclick="deleteArea('${a.id}')">Löschen</button>
+          </div>
+        </div>
+      `).join("") || `<div class="muted">Noch keine Gebiete.</div>`;
+    }
+
+    async function saveArea(){
+      if(!me || profile?.role !== "courier") return toast("Nur Courier.");
+      const city = ($("#city").value || "").trim();
+      const postcode = ($("#postcode").value || "").trim() || null;
+      if(city.length < 2) return toast("Bitte Stadt eingeben.");
+
+      const { error } = await supa.from("courier_areas").insert({ courier_id: me.id, city, postcode });
+      if(error) return toast(error.message);
+
+      $("#city").value = ""; $("#postcode").value = "";
+      closeModal("areaModal");
+      toast("Gebiet gespeichert");
+      await loadAreas();
+    }
+
+    async function deleteArea(id){
+      const { error } = await supa.from("courier_areas").delete().eq("id", id).eq("courier_id", me.id);
+      if(error) return toast(error.message);
+      toast("Gebiet gelöscht");
+      await loadAreas();
+    }
+
+    async function loadCourierDashboard(){
+      await loadCourierAvailability();
+      await loadAreas();
+    }
+
+    // =========================
+    // PROFILE EDIT (REAL)
+    // =========================
+    function openProfileEditor(){
+      if(!me || !profile) return;
+      $("#pName").value = profile.full_name || "";
+      $("#pPhone").value = profile.phone || "";
+      $("#pCompanyWrap").style.display = (profile.role === "merchant" || profile.role === "courier") ? "block" : "none";
+      $("#pCompany").value = profile.company_name || "";
+      openModal("profileModal");
+    }
+
+    async function saveProfile(){
+      if(!me) return;
+      const full_name = ($("#pName").value || "").trim();
+      const phone = ($("#pPhone").value || "").trim() || null;
+      const company_name = ($("#pCompany").value || "").trim() || null;
+
+      if(full_name.length < 2) return toast("Name ist zu kurz.");
+
+      const { error } = await supa.from("profiles")
+        .update({ full_name, phone, company_name })
+        .eq("id", me.id);
+
+      if(error) return toast(error.message);
+      profile = await fetchProfile();
+      closeModal("profileModal");
+      toast("Profil gespeichert");
+      await refreshAll();
+    }
+
+    // =========================
+    // DASHBOARD LOADERS
+    // =========================
+    async function loadCustomerDashboard(){
+      await loadFavorites();
+      await loadAlerts();
+    }
+
+    async function refreshAll(){
+      // header line
+      if(me && profile){
+        const adminTag = isAdminUser() ? " · Admin" : "";
+        $("#meLine").textContent = `${profile.full_name || me.email} · Rolle: ${profile.role}${adminTag}`;
+      } else {
+        $("#meLine").textContent = "-";
+      }
+
+      applyAccess();
+      await renderDeals();
+
+      if(me && profile?.role === "customer") await loadCustomerDashboard();
+      if(me && profile?.role === "merchant") await loadMerchantDashboard();
+      if(me && profile?.role === "courier") await loadCourierDashboard();
+    }
+
+    // =========================
+    // SAFE HTML
+    // =========================
+    function escapeHtml(s){
+      return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+    }
+    function escapeAttr(s){
+      return String(s).replace(/"/g, "&quot;");
+    }
+
+    function applySiteContent(){
+      let data = null;
+      try {
+        data = JSON.parse(localStorage.getItem("quicko_site_content") || "null");
+      } catch (err) {
+        data = null;
+      }
+      if(!data) return;
+
+      const setText = (id, value) => {
+        const el = document.getElementById(id);
+        if (el && value) el.textContent = value;
+      };
+      setText("heroTitleText", data.heroTitle);
+      setText("heroSubText", data.heroSub);
+      setText("heroEmoji", data.heroEmoji);
+      setText("sellTitleText", data.sellTitle);
+      setText("sellSubText", data.sellSub);
+      setText("sellEmoji", data.sellEmoji);
+
+      const heroSticker = document.getElementById("heroSticker");
+      if (heroSticker) {
+        if (data.heroSticker) {
+          heroSticker.src = data.heroSticker;
+          heroSticker.style.display = "block";
+        } else {
+          heroSticker.style.display = "none";
+        }
+      }
+      const sellSticker = document.getElementById("sellSticker");
+      if (sellSticker) {
+        if (data.sellSticker) {
+          sellSticker.src = data.sellSticker;
+          sellSticker.style.display = "block";
+        } else {
+          sellSticker.style.display = "none";
+        }
+      }
+    }
+
+    function initCookieBanner(){
+      const banner = $("#cookieBanner");
+      if(!banner) return;
+      const choice = localStorage.getItem("cookieConsent");
+      if(!choice) banner.classList.add("show");
+
+      const accept = $("#cookieAccept");
+      const decline = $("#cookieDecline");
+      if(accept) accept.addEventListener("click", ()=> {
+        localStorage.setItem("cookieConsent", "accepted");
+        banner.classList.remove("show");
+      });
+      if(decline) decline.addEventListener("click", ()=> {
+        localStorage.setItem("cookieConsent", "declined");
+        banner.classList.remove("show");
+      });
+    }
+
+    // =========================
+    // INIT
+    // =========================
+    document.addEventListener("DOMContentLoaded", async () => {
+      $("#year").textContent = new Date().getFullYear();
+
+      applySiteContent();
+
+      applyAutoTheme();
+      setInterval(applyAutoTheme, 5 * 60 * 1000);
+
+      $("#goDeals").addEventListener("click", ()=> { window.location.href = "shop.html"; });
+      const alertBtn = $("#btnAlert");
+      if (alertBtn) alertBtn.addEventListener("click", ()=> toast("Deal-Alerts: bald verfuegbar."));
+      const portalBtn = $("#btnPortal");
+      if (portalBtn) portalBtn.addEventListener("click", ()=> {
+        if (!isAdminUser()) return toast("Nur Admins.");
+        openModal("portalModal");
+      });
+
+      // filters
+      if ($("#q")) {
+        $("#q").addEventListener("input", renderDeals);
+        $("#cat").addEventListener("change", renderDeals);
+        $("#src").addEventListener("change", renderDeals);
+        $("#sort").addEventListener("change", renderDeals);
+      }
+
+      // modal closers
+      $("#overlay").addEventListener("click", () => { $$(".modal").forEach(m=>m.classList.remove("show")); syncOverlay(); });
+      $("#authClose").addEventListener("click", ()=> closeModal("authModal"));
+      if ($("#portalClose")) $("#portalClose").addEventListener("click", ()=> closeModal("portalModal"));
+      $("#profileClose").addEventListener("click", ()=> closeModal("profileModal"));
+      $("#dealClose").addEventListener("click", ()=> closeModal("dealModal"));
+      $("#alertClose").addEventListener("click", ()=> closeModal("alertModal"));
+      $("#areaClose").addEventListener("click", ()=> closeModal("areaModal"));
+
+      // auth modal
+      $("#tabLogin").addEventListener("click", ()=> setAuthMode("login"));
+      $("#tabSignup").addEventListener("click", ()=> setAuthMode("signup"));
+      $("#role").addEventListener("change", toggleCompanyField);
+
+      const authBtn = $("#btnAuth");
+      if (authBtn) {
+        authBtn.addEventListener("click", (e) => {
+          if (me) return;
+          e.preventDefault();
+          openModal("authModal");
+        });
+      }
+
+      $("#authSubmit").addEventListener("click", ()=> authMode === "login" ? doLogin() : doSignup());
+
+      $("#openAuthMerchant").addEventListener("click", ()=> { openModal("authModal"); setAuthMode("signup"); $("#role").value="merchant"; toggleCompanyField(); });
+      $("#openAuthCourier").addEventListener("click", ()=> { openModal("authModal"); setAuthMode("signup"); $("#role").value="courier"; toggleCompanyField(); });
+
+      // profile
+      $("#btnEditProfile").addEventListener("click", openProfileEditor);
+      $("#saveProfile").addEventListener("click", saveProfile);
+
+      // dashboard choice
+      $$("#dashboardChoice .btn").forEach(btn => {
+        btn.addEventListener("click", () => setDashboardChoice(btn.getAttribute("data-role")));
+      });
+
+      // customer
+      $("#btnAddAlert").addEventListener("click", ()=> openModal("alertModal"));
+      $("#saveAlert").addEventListener("click", saveAlert);
+
+      // merchant
+      $("#btnNewDeal").addEventListener("click", ()=> openDealModal("new"));
+      $("#btnBecomeMerchant").addEventListener("click", ()=> openDealModal("new"));
+      $("#saveDeal").addEventListener("click", saveDeal);
+
+      // courier
+      $("#btnAddArea").addEventListener("click", ()=> openModal("areaModal"));
+      $("#saveArea").addEventListener("click", saveArea);
+      $("#btnToggleOnline").addEventListener("click", ()=> {
+        courierOnline = !courierOnline;
+        $("#onlineState").textContent = courierOnline ? "Online" : "Offline";
+      });
+      $("#btnSaveAvailability").addEventListener("click", saveAvailability);
+
+      setAuthMode("login");
+      toggleCompanyField();
+
+      // session init
+      const { data: { session } } = await supa.auth.getSession();
+      me = session?.user || null;
+      profile = await fetchProfile();
+
+      initCookieBanner();
+
+      // keep sync
+      supa.auth.onAuthStateChange(async (_event, session2) => {
+        me = session2?.user || null;
+        profile = await fetchProfile();
+        await refreshAll();
+      });
+
+      await refreshAll();
+    });
+  </script>
+</body>
+</html>
+    .home-grid .img{
+      height: 100%;
+      min-height: 160px;
+    }
+
